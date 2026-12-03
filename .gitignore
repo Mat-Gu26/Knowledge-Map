@@ -1,0 +1,19 @@
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.log
+
+# Personal AI / agent files
+AGENTS.md
+.agents/
+
+# Local personal progress files (kept private, not published to GitHub Pages)
+knowledge_graph.html
+knowledge_graph_blank.html
+EE_Physics_Knowledge_Graph.md
+graph_data.js

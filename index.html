@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE & Physics Interactive Knowledge Graph</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --panel: #0f172a;
+      --panel-2: #162038;
+      --border: #24324f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --completed: #10b981;
+      --progress: #f59e0b;
+      --ready: #22d3ee;
+      --danger: #f43f5e;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 6px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.2;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .stat-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 320px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 28px 7px 10px;
+      outline: none;
+      font-size: 12.5px;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: none;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      z-index: 60;
+      display: none;
+    }
+
+    .search-item {
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(36, 50, 79, 0.5);
+    }
+
+    .search-item:hover {
+      background: var(--panel-2);
+    }
+
+    .search-item-title {
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .search-item-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: #475e8c;
+      background: #1d2b4a;
+    }
+
+    .btn.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--ready);
+      color: #67e8f9;
+    }
+
+    .btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #0369a1;
+    }
+
+    .unsaved-badge {
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: none;
+    }
+
+    /* Subject Filter Ribbon */
+    .subject-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: #0c1324;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      z-index: 25;
+      scrollbar-width: thin;
+    }
+
+    .subject-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .subject-pill:hover {
+      color: var(--text);
+      border-color: #4b6190;
+    }
+
+    .subject-pill.active {
+      color: #fff;
+      background: var(--pill-bg, #1e293b);
+      border-color: var(--pill-color, #38bdf8);
+      box-shadow: 0 0 0 1px var(--pill-color, #38bdf8);
+    }
+
+    .subject-count {
+      font-size: 10.5px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .ext-toggle {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+      padding-left: 10px;
+    }
+
+    .subject-pill.add-group-pill {
+      border-style: dashed;
+      border-color: rgba(16, 185, 129, 0.48);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .subject-pill.add-group-pill:hover {
+      background: rgba(16, 185, 129, 0.18);
+      color: #ecfdf5;
+    }
+
+    .pill-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 1;
+      opacity: 0.7;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+
+    .pill-del:hover {
+      opacity: 1;
+      background: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+    }
+
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      padding: 0;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      position: relative;
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      cursor: grab;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.12) 1px, transparent 0);
+      background-size: 28px 28px;
+      user-select: none;
+    }
+
+    .viewport.panning {
+      cursor: grabbing;
+    }
+
+    .world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .swimlanes-layer, .edges-layer, .nodes-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .swimlanes-layer { pointer-events: none; z-index: 1; }
+    .edges-layer { pointer-events: none; z-index: 2; overflow: visible; }
+    .nodes-layer { z-index: 3; }
+
+    .swimlane {
+      position: absolute;
+      border-radius: 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+
+    .swimlane-header {
+      position: sticky;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 14px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+    }
+
+    /* Course Node Cards */
+    .node-card {
+      position: absolute;
+      width: 212px;
+      min-height: 70px;
+      border-radius: 11px;
+      background: #11192e;
+      border: 1.5px solid #2a3958;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      border-color: #64748b;
+      z-index: 10;
+    }
+
+    .node-card.status-completed {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.17), #11192e 65%);
+      border-color: rgba(16, 185, 129, 0.72);
+    }
+
+    .node-card.status-in_progress {
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.18), #11192e 65%);
+      border-color: rgba(245, 158, 11, 0.8);
+    }
+
+    .node-card.is-ready {
+      box-shadow: 0 0 0 1.5px rgba(34, 211, 238, 0.75), 0 0 18px rgba(34, 211, 238, 0.22);
+      border-color: #22d3ee;
+    }
+
+    .node-card.is-external {
+      border-style: dashed;
+      opacity: 0.82;
+    }
+
+    .node-card.is-selected {
+      border-color: #ffffff !important;
+      box-shadow: 0 0 0 2.5px #38bdf8, 0 10px 26px rgba(56, 189, 248, 0.35) !important;
+      z-index: 20;
+    }
+
+    .node-card.is-ancestor {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.6);
+    }
+
+    .node-card.is-descendant {
+      border-color: #34d399;
+      box-shadow: 0 0 0 1.5px rgba(52, 211, 153, 0.6);
+    }
+
+    .node-card.dimmed {
+      opacity: 0.17;
+    }
+
+    .node-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-title {
+      font-weight: 650;
+      font-size: 12px;
+      line-height: 1.28;
+      color: #f8fafc;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .node-toggle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #475569;
+      background: #0b1120;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .node-toggle:hover {
+      transform: scale(1.12);
+      border-color: #fff;
+    }
+
+    .status-completed .node-toggle {
+      background: var(--completed);
+      border-color: #34d399;
+    }
+
+    .status-in_progress .node-toggle {
+      background: var(--progress);
+      border-color: #fbbf24;
+      color: #0b1120;
+    }
+
+    .node-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .node-subgroup {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 140px;
+    }
+
+    .badge-chip {
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .badge-root {
+      background: rgba(99, 102, 241, 0.24);
+      color: #a5b4fc;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+    }
+
+    .badge-ready {
+      background: rgba(34, 211, 238, 0.18);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+    }
+
+    /* Edges */
+    .edge-path {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.24);
+      stroke-width: 1.5;
+      transition: stroke 0.15s ease, opacity 0.18s ease, stroke-width 0.15s ease;
+    }
+
+    .edge-path.edge-completed {
+      stroke: rgba(16, 185, 129, 0.4);
+    }
+
+    .edge-path.edge-ancestor {
+      stroke: #38bdf8;
+      stroke-width: 2.5;
+      opacity: 1 !important;
+    }
+
+    .edge-path.edge-descendant {
+      stroke: #34d399;
+      stroke-width: 2.5;
+      opacity: 1 !important;
+    }
+
+    .edge-path.dimmed {
+      opacity: 0.06;
+    }
+
+    /* Floating Canvas Controls */
+    .canvas-controls {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      z-index: 25;
+      backdrop-filter: blur(8px);
+    }
+
+    .legend-bar {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      z-index: 20;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Inspector Drawer */
+    .inspector {
+      width: 365px;
+      max-width: 92vw;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 28;
+      transition: margin-right 0.2s ease;
+    }
+
+    .inspector.collapsed {
+      display: none;
+    }
+
+    .inspector-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .inspector-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+
+    .inspector-close {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .inspector-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-body > * {
+      flex-shrink: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 7px 6px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active[data-status="not_taken"] {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .seg-btn.active[data-status="in_progress"] {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
+
+    .seg-btn.active[data-status="completed"] {
+      background: rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .resource-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .resource-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .resource-link:hover {
+      text-decoration: underline;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .course-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .course-chip:hover {
+      border-color: var(--accent);
+      background: #1c2947;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      z-index: 80;
+      font-weight: 600;
+      display: none;
+    }
+
+    .btn.danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+
+    .btn.danger:hover {
+      background: rgba(244, 63, 94, 0.28);
+      border-color: #f43f5e;
+      color: #fff;
+    }
+
+    .btn.add-btn {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .btn.add-btn:hover {
+      background: rgba(16, 185, 129, 0.28);
+      color: #fff;
+    }
+
+    .danger-zone {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.76);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 680px;
+      max-width: 100%;
+      max-height: 90vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .field input, .field select, .field textarea {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+      resize: vertical;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Accordion / Expansion Panel */
+    .accordion {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .accordion-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #f8fafc;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+
+    .accordion[open] .accordion-summary {
+      border-radius: 9px 9px 0 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .accordion-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .accordion-summary:hover {
+      background: #1c2947;
+    }
+
+    .accordion-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .accordion-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .acc-chevron {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .accordion[open] .acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      padding: 8px 12px 10px;
+      background: rgba(11, 17, 32, 0.45);
+      border-radius: 0 0 9px 9px;
+    }
+
+    .topics-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .topics-list li {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed rgba(36, 50, 79, 0.7);
+    }
+
+    .topics-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .topics-list li::marker {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .picker-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .picker-list {
+      max-height: 128px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .picker-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .picker-item:hover {
+      background: var(--panel-2);
+    }
+
+    .picker-item.disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .picker-item input {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .selected-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .sel-tag {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sel-tag button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      font-weight: 800;
+    }
+
+    .form-error {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: none;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">KG</div>
+        <div>
+          <div class="brand-title">EE &amp; Physics Knowledge Graph</div>
+          <div class="brand-sub" id="summary-sub">Loading 141 courses…</div>
+        </div>
+      </div>
+
+      <div class="stats-pill" id="stats-pill">
+        <span class="stat-dot"><span class="dot" style="background:var(--completed)"></span><span id="cnt-completed">0</span> Done</span>
+        <span class="stat-dot"><span class="dot" style="background:var(--progress)"></span><span id="cnt-progress">0</span> In Progress</span>
+        <span class="stat-dot"><span class="dot" style="background:var(--ready)"></span><span id="cnt-ready">0</span> Ready</span>
+        <span class="stat-dot" style="color:var(--muted)"><span id="cnt-total">0</span> Total</span>
+      </div>
+
+      <div class="search-wrap">
+        <input id="search-input" class="search-input" type="text" placeholder="Search courses, subgroups, textbooks…" autocomplete="off" />
+        <button id="search-clear" class="search-clear" title="Clear search">×</button>
+        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btn-add" class="btn add-btn" title="Add a new course to the graph">+ Add Course</button>
+        <button id="btn-ready" class="btn" title="Highlight courses whose prerequisites are 100% completed">Ready Next</button>
+        <button id="btn-dir" class="btn" title="Switch layout direction (Top-Down / Left-Right)">Layout: ↓</button>
+        <button id="btn-open" class="btn" title="Open EE_Physics_Knowledge_Graph.md from disk">Open .md</button>
+        <button id="btn-save" class="btn primary" title="Save updated checkboxes & progress table back to .md">Save .md</button>
+        <span id="unsaved-badge" class="unsaved-badge">Unsaved changes</span>
+        <button id="btn-reset" class="btn" title="Set all courses to Not Taken (clear all completed and in-progress toggles)">Reset</button>
+      </div>
+      <input id="file-fallback" type="file" accept=".md,.markdown,.txt" style="display:none" />
+    </header>
+
+    <nav class="subject-bar" id="subject-bar"></nav>
+
+    <div class="workspace">
+      <div class="viewport" id="viewport">
+        <div class="legend-bar">
+          <span>Click node: inspect &amp; trace paths</span>
+          <span>·</span>
+          <span>Click circle / Shift+Click: toggle status</span>
+          <span>·</span>
+          <span><strong style="color:#67e8f9">Cyan glow</strong> = Ready to take</span>
+        </div>
+
+        <div class="world" id="world">
+          <div class="swimlanes-layer" id="swimlanes-layer"></div>
+          <svg class="edges-layer" id="edges-layer">
+            <defs>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="rgba(148,163,184,0.45)"></path>
+              </marker>
+              <marker id="arrow-completed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="rgba(16,185,129,0.7)"></path>
+              </marker>
+              <marker id="arrow-ancestor" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8"></path>
+              </marker>
+              <marker id="arrow-descendant" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#34d399"></path>
+              </marker>
+            </defs>
+          </svg>
+          <div class="nodes-layer" id="nodes-layer"></div>
+        </div>
+
+        <div class="canvas-controls">
+          <button id="zoom-out" class="btn" title="Zoom out">−</button>
+          <span id="zoom-label" style="min-width:44px;text-align:center;font-weight:600;color:var(--muted)">100%</span>
+          <button id="zoom-in" class="btn" title="Zoom in">+</button>
+          <button id="zoom-fit" class="btn" title="Fit visible graph to screen">Fit View</button>
+        </div>
+      </div>
+
+      <aside class="inspector collapsed" id="inspector">
+        <div class="inspector-head">
+          <div>
+            <div class="inspector-title" id="ins-title">Select a course</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:3px" id="ins-sub"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            <button class="btn" id="ins-edit-btn" title="Edit this course" style="padding:4px 8px;font-size:11.5px">✎ Edit</button>
+            <button class="inspector-close" id="ins-close" title="Close inspector">×</button>
+          </div>
+        </div>
+        <div class="inspector-body" id="ins-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="add-modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+      <div class="modal-head">
+        <div class="modal-title" id="add-modal-title">Add New Course</div>
+        <button class="inspector-close" id="add-modal-close" title="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-error" id="add-error"></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-title">Course Name *</label>
+            <input id="f-title" type="text" placeholder="e.g. Statistical Signal Processing" />
+          </div>
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status">
+              <option value="not_taken">Not Taken ([ ])</option>
+              <option value="in_progress">In Progress ([-])</option>
+              <option value="completed">Completed ([x])</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-domain">Domain</label>
+            <select id="f-domain"></select>
+          </div>
+          <div class="field">
+            <label for="f-subgroup">Subgroup</label>
+            <select id="f-subgroup"></select>
+            <input id="f-subgroup-custom" type="text" placeholder="Enter custom subgroup name" style="display:none;margin-top:4px" />
+          </div>
+          <div class="field">
+            <label for="f-res-label">Free Online Resource Name</label>
+            <input id="f-res-label" type="text" placeholder="e.g. MIT OCW 6.xxx" />
+          </div>
+          <div class="field">
+            <label for="f-res-url">Free Online Resource URL</label>
+            <input id="f-res-url" type="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="f-syl-label">Syllabus Name</label>
+            <input id="f-syl-label" type="text" placeholder="e.g. MIT OCW 6.xxx Syllabus" />
+          </div>
+          <div class="field">
+            <label for="f-syl-url">Syllabus URL</label>
+            <input id="f-syl-url" type="url" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-textbook">Best Textbook</label>
+          <input id="f-textbook" type="text" placeholder="e.g. *Book Title* — Author(s)" />
+        </div>
+        <div class="field">
+          <label for="f-topics">Course Subjects (ordered syllabus topics, one per line)</label>
+          <textarea id="f-topics" rows="4" placeholder="1st topic&#10;2nd topic&#10;3rd topic"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Prerequisites (feeds into this course)</label>
+            <div class="picker-box">
+              <input id="prereq-filter" type="text" placeholder="Filter prerequisites…" />
+              <div class="selected-tags" id="prereq-tags"></div>
+              <div class="picker-list" id="prereq-list"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>What It Unlocks (courses requiring this one)</label>
+            <div class="picker-box">
+              <input id="unlock-filter" type="text" placeholder="Filter downstream courses…" />
+              <div class="selected-tags" id="unlock-tags"></div>
+              <div class="picker-list" id="unlock-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="add-cancel">Cancel</button>
+        <button class="btn primary" id="add-submit">Add Course</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Group Modal -->
+  <div class="modal-backdrop" id="group-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="group-modal-title">
+    <div class="modal" style="width:min(460px, 100%)">
+      <div class="modal-head">
+        <h2 id="group-modal-title">Add New Subject Group</h2>
+        <button class="btn" id="group-modal-close" style="padding:4px 9px">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-error" id="group-error"></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="g-name">Group Name *</label>
+            <input type="text" id="g-name" placeholder="e.g., Aerospace Engineering" />
+          </div>
+          <div class="form-row">
+            <label for="g-subgroup">Default Subgroup (optional)</label>
+            <input type="text" id="g-subgroup" placeholder="Defaults to group name if blank" />
+          </div>
+          <div class="form-row">
+            <label for="g-color">Group Color</label>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <input type="color" id="g-color" value="#8b5cf6" style="width:42px;height:32px;padding:2px;cursor:pointer;flex:0 0 auto" />
+              <div class="color-swatches" id="g-swatches"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="group-cancel">Cancel</button>
+        <button class="btn primary" id="group-submit">Add Group</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./graph_data_blank.js"></script>
+  <script src="./course_topics.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "ee_physics_kg_blank_md_v1";
+      const CUSTOM_TOPICS_KEY = "ee_physics_kg_blank_topics_v1";
+      const CUSTOM_GROUPS_KEY = "ee_physics_kg_blank_groups_v1";
+      const GROUP_PALETTE = ["#8b5cf6", "#ec4899", "#22c55e", "#f97316", "#38bdf8", "#a3e635", "#e879f9", "#fb7185"];
+      let openEditCourseModal = () => {};
+      let openAddGroupModal = () => {};
+
+      function hexToRgba(hex, alpha = 0.08) {
+        const clean = String(hex || "").replace("#", "");
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return `rgba(99, 102, 241, ${alpha})`;
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function loadCustomGroups() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_GROUPS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter(g => g && g.id && g.label && g.domain)
+            .map(g => ({
+              ...g,
+              bg: g.bg || hexToRgba(g.color || "#8b5cf6", 0.08),
+              isCustom: true
+            }));
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveCustomGroups(groups) {
+        try {
+          if (!groups || groups.length === 0) localStorage.removeItem(CUSTOM_GROUPS_KEY);
+          else localStorage.setItem(CUSTOM_GROUPS_KEY, JSON.stringify(groups));
+        } catch (_) {}
+      }
+
+      function makeBlankMarkdown(mdText) {
+        return String(mdText || "").replace(/^- \[[xX\-]\] \*\*/gm, "- [ ] **");
+      }
+
+      function loadCustomTopics() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_TOPICS_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveCustomTopics(mapObj) {
+        try {
+          if (Object.keys(mapObj).length === 0) localStorage.removeItem(CUSTOM_TOPICS_KEY);
+          else localStorage.setItem(CUSTOM_TOPICS_KEY, JSON.stringify(mapObj));
+        } catch (_) {}
+      }
+
+      function getCourseTopics(title) {
+        const custom = loadCustomTopics();
+        if (Object.prototype.hasOwnProperty.call(custom, title)) {
+          return Array.isArray(custom[title]) ? custom[title] : [];
+        }
+        const base = (window.COURSE_TOPICS && window.COURSE_TOPICS[title]) || [];
+        return Array.isArray(base) ? base : [];
+      }
+
+      const BASE_SUBJECTS = [
+        { id: "math", label: "Mathematics", color: "#6366f1", bg: "rgba(99, 102, 241, 0.08)" },
+        { id: "physics", label: "Physics", color: "#a855f7", bg: "rgba(168, 85, 247, 0.08)" },
+        { id: "chemistry", label: "Chemistry & Materials", color: "#14b8a6", bg: "rgba(20, 184, 166, 0.08)" },
+        { id: "software", label: "Software & AI", color: "#10b981", bg: "rgba(16, 185, 129, 0.08)" },
+        { id: "signals", label: "Signals & Control", color: "#06b6d4", bg: "rgba(6, 182, 212, 0.08)" },
+        { id: "electronics", label: "Electronics & VLSI", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.08)" },
+        { id: "semiconductors", label: "Semiconductors & Nanotech", color: "#f43f5e", bg: "rgba(244, 63, 94, 0.08)" },
+        { id: "photonics", label: "Optics & Photonics", color: "#ec4899", bg: "rgba(236, 72, 153, 0.08)" },
+        { id: "power", label: "Power & Energy", color: "#eab308", bg: "rgba(234, 179, 8, 0.08)" },
+        { id: "robotics", label: "Robotics & Security", color: "#0ea5e9", bg: "rgba(14, 165, 233, 0.08)" }
+      ];
+
+      function getAllSubjects() {
+        return [...BASE_SUBJECTS, ...(state.customGroups || [])];
+      }
+
+      function getSubject(id) {
+        return getAllSubjects().find(s => s.id === id) || BASE_SUBJECTS[0];
+      }
+
+      const initialBlankMd = makeBlankMarkdown(window.DEFAULT_KNOWLEDGE_GRAPH_MD || "");
+      const state = {
+        baseMarkdown: initialBlankMd,
+        rawMarkdown: initialBlankMd,
+        fileHandle: null,
+        courses: [],
+        courseByTitle: new Map(),
+        unlocksMap: new Map(),
+        statuses: new Map(),
+        customGroups: loadCustomGroups(),
+        activeSubject: "all",
+        includeExternalPrereqs: true,
+        onlyReadyHighlight: false,
+        orientation: "TB", // "TB" (Top-Bottom) or "LR" (Left-Right)
+        selectedTitle: null,
+        subjectsAccordionOpen: false,
+        panX: 30,
+        panY: 30,
+        zoom: 0.72,
+        nodePositions: new Map(),
+        visibleSet: new Set(),
+        externalSet: new Set()
+      };
+
+      const els = {
+        viewport: document.getElementById("viewport"),
+        world: document.getElementById("world"),
+        swimlanes: document.getElementById("swimlanes-layer"),
+        edges: document.getElementById("edges-layer"),
+        nodes: document.getElementById("nodes-layer"),
+        subjectBar: document.getElementById("subject-bar"),
+        inspector: document.getElementById("inspector"),
+        insTitle: document.getElementById("ins-title"),
+        insSub: document.getElementById("ins-sub"),
+        insBody: document.getElementById("ins-body"),
+        insClose: document.getElementById("ins-close"),
+        searchInput: document.getElementById("search-input"),
+        searchClear: document.getElementById("search-clear"),
+        searchResults: document.getElementById("search-results"),
+        zoomLabel: document.getElementById("zoom-label"),
+        unsavedBadge: document.getElementById("unsaved-badge"),
+        btnReady: document.getElementById("btn-ready"),
+        btnDir: document.getElementById("btn-dir"),
+        btnOpen: document.getElementById("btn-open"),
+        btnSave: document.getElementById("btn-save"),
+        btnReset: document.getElementById("btn-reset"),
+        fileFallback: document.getElementById("file-fallback"),
+        toast: document.getElementById("toast")
+      };
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.style.display = "block";
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { els.toast.style.display = "none"; }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function safeUrl(url) {
+        return /^https?:\/\//i.test(url || "") ? url : "#";
+      }
+
+      function nextDomainNumber() {
+        let maxNum = 8;
+        for (const c of state.courses) {
+          const m = c.domain && c.domain.match(/^(\d+)\./);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        }
+        for (const g of state.customGroups) {
+          const m = g.domain && g.domain.match(/^(\d+)\./);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        }
+        return maxNum + 1;
+      }
+
+      function ensureCustomGroupForDomain(domain) {
+        if (!domain || /^[1-8]\.\s/.test(domain)) return null;
+        let existing = state.customGroups.find(g => g.domain === domain);
+        if (existing) return existing;
+        const label = domain.replace(/^\d+\.\s*/, "").trim() || domain;
+        let baseId = "grp_" + label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+        if (!baseId || baseId === "grp_") baseId = "grp_custom";
+        let id = baseId;
+        let suffix = 2;
+        const existingIds = new Set(getAllSubjects().map(s => s.id));
+        while (existingIds.has(id)) {
+          id = `${baseId}_${suffix++}`;
+        }
+        const color = GROUP_PALETTE[state.customGroups.length % GROUP_PALETTE.length];
+        existing = {
+          id,
+          label,
+          domain,
+          defaultSubgroup: label,
+          color,
+          bg: hexToRgba(color, 0.08),
+          isCustom: true
+        };
+        state.customGroups.push(existing);
+        saveCustomGroups(state.customGroups);
+        return existing;
+      }
+
+      function mapSubject(domain, subgroup) {
+        if (domain.startsWith("1.")) {
+          if (subgroup === "Math Basics" || subgroup === "Advanced & Applied Math") return "math";
+          if (subgroup === "Chemistry & Materials") return "chemistry";
+          return "physics";
+        }
+        if (domain.startsWith("2.")) return "software";
+        if (domain.startsWith("3.")) return "signals";
+        if (domain.startsWith("4.")) return "electronics";
+        if (domain.startsWith("5.")) return "semiconductors";
+        if (domain.startsWith("6.")) return "photonics";
+        if (domain.startsWith("7.")) return "power";
+        if (domain.startsWith("8.")) return "robotics";
+        const custom = ensureCustomGroupForDomain(domain);
+        return custom ? custom.id : "robotics";
+      }
+
+      function parseMarkdown(mdText) {
+        const lines = mdText.replace(/\r\n/g, "\n").split("\n");
+        const courses = [];
+        let currentDomain = "";
+        let currentSubgroup = "";
+        let currentCourse = null;
+
+        for (const line of lines) {
+          const domMatch = line.match(/^##\s+(\d+\.\s+.+)$/);
+          if (domMatch) {
+            currentDomain = domMatch[1].trim();
+            ensureCustomGroupForDomain(currentDomain);
+            currentSubgroup = "";
+            currentCourse = null;
+            continue;
+          }
+          const subMatch = line.match(/^###\s+(.+)$/);
+          if (subMatch) {
+            currentSubgroup = subMatch[1].trim();
+            currentCourse = null;
+            continue;
+          }
+          const courseMatch = line.match(/^- \[([ xX\-])\] \*\*(.+?)\*\*\s*$/);
+          if (courseMatch) {
+            const sym = courseMatch[1].toLowerCase();
+            const status = sym === "x" ? "completed" : sym === "-" ? "in_progress" : "not_taken";
+            currentCourse = {
+              title: courseMatch[2].trim(),
+              domain: currentDomain,
+              subgroup: currentSubgroup,
+              subjectId: mapSubject(currentDomain, currentSubgroup),
+              initialStatus: status,
+              prereqs: [],
+              freeResource: null,
+              syllabus: null,
+              textbook: "",
+              depth: 0
+            };
+            courses.push(currentCourse);
+            continue;
+          }
+          if (!currentCourse) continue;
+
+          if (/^\s+- \*\*Prerequisites:\*\*/.test(line)) {
+            const links = [...line.matchAll(/\[\[(.+?)\]\]/g)].map(m => m[1].trim());
+            currentCourse.prereqs = links;
+          } else if (/^\s+- \*\*Free Resource:\*\*/.test(line)) {
+            const m = line.match(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/);
+            if (m) currentCourse.freeResource = { label: m[1], url: m[2] };
+          } else if (/^\s+- \*\*Syllabus:\*\*/.test(line)) {
+            const m = line.match(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/);
+            if (m) currentCourse.syllabus = { label: m[1], url: m[2] };
+          } else if (/^\s+- \*\*Textbook:\*\*/.test(line)) {
+            const txt = line.replace(/^\s+- \*\*Textbook:\*\*\s*/, "").trim();
+            currentCourse.textbook = txt === "None" ? "" : txt;
+          }
+        }
+        return courses;
+      }
+
+      function computeGraphMetadata(courses) {
+        const byTitle = new Map(courses.map(c => [c.title, c]));
+        const unlocks = new Map(courses.map(c => [c.title, []]));
+        for (const c of courses) {
+          for (const p of c.prereqs) {
+            if (unlocks.has(p)) unlocks.get(p).push(c.title);
+          }
+        }
+
+        const memo = new Map();
+        const visiting = new Set();
+        function getDepth(title) {
+          if (memo.has(title)) return memo.get(title);
+          if (visiting.has(title)) return 0;
+          visiting.add(title);
+          const c = byTitle.get(title);
+          let d = 0;
+          if (c && c.prereqs.length > 0) {
+            for (const p of c.prereqs) {
+              if (byTitle.has(p)) d = Math.max(d, 1 + getDepth(p));
+            }
+          }
+          visiting.delete(title);
+          memo.set(title, d);
+          return d;
+        }
+        for (const c of courses) {
+          c.depth = getDepth(c.title);
+        }
+        return { byTitle, unlocks };
+      }
+
+      function domainAnchor(domain) {
+        return "#" + domain.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+      }
+
+      function serializeMarkdown() {
+        const domainOrder = [];
+        const domainMap = new Map();
+
+        for (const c of state.courses) {
+          if (!domainMap.has(c.domain)) {
+            domainOrder.push(c.domain);
+            domainMap.set(c.domain, {
+              completed: 0, in_progress: 0, not_taken: 0, total: 0,
+              subOrder: [], subMap: new Map()
+            });
+          }
+          const d = domainMap.get(c.domain);
+          const st = getStatus(c.title);
+          d[st]++;
+          d.total++;
+          if (!d.subMap.has(c.subgroup)) {
+            d.subOrder.push(c.subgroup);
+            d.subMap.set(c.subgroup, []);
+          }
+          d.subMap.get(c.subgroup).push(c);
+        }
+
+        const out = [
+          "# Electrical Engineering & Physics Knowledge Graph",
+          "",
+          "> **Legend:** `[x]` Completed · `[-]` In Progress · `[ ]` Not Taken / Suggested · `[[Course]]` Prerequisite Link",
+          "",
+          "## Progress Overview",
+          "",
+          "| Domain | Completed | In Progress | Remaining | Total | Progress |",
+          "| :--- | :---: | :---: | :---: | :---: | :---: |"
+        ];
+
+        let tc = 0, ti = 0, tn = 0, tt = 0;
+        for (const dom of domainOrder) {
+          const d = domainMap.get(dom);
+          tc += d.completed; ti += d.in_progress; tn += d.not_taken; tt += d.total;
+          const pct = d.total ? Math.round((d.completed / d.total) * 100) : 0;
+          out.push(`| [${dom}](${domainAnchor(dom)}) | ${d.completed} | ${d.in_progress} | ${d.not_taken} | ${d.total} | ${pct}% |`);
+        }
+        const totalPct = tt ? Math.round((tc / tt) * 100) : 0;
+        out.push(`| **Total** | **${tc}** | **${ti}** | **${tn}** | **${tt}** | **${totalPct}%** |`);
+
+        for (const dom of domainOrder) {
+          out.push("", "---", "", `## ${dom}`);
+          const d = domainMap.get(dom);
+          for (const sub of d.subOrder) {
+            if (sub) out.push("", `### ${sub}`);
+            for (const c of d.subMap.get(sub)) {
+              const st = getStatus(c.title);
+              const sym = st === "completed" ? "x" : st === "in_progress" ? "-" : " ";
+              const prereqText = c.prereqs.length ? c.prereqs.map(p => `[[${p}]]`).join(", ") : "None";
+              const resText = c.freeResource ? `[${c.freeResource.label}](${c.freeResource.url})` : "None";
+              const sylText = c.syllabus ? `[${c.syllabus.label}](${c.syllabus.url})` : "None";
+              const txtText = c.textbook || "None";
+
+              out.push(
+                "",
+                `- [${sym}] **${c.title}**`,
+                `  - **Prerequisites:** ${prereqText}`,
+                `  - **Free Resource:** ${resText}`,
+                `  - **Syllabus:** ${sylText}`,
+                `  - **Textbook:** ${txtText}`
+              );
+            }
+          }
+        }
+        return out.join("\n");
+      }
+
+      function getStatus(title) {
+        return state.statuses.get(title) || "not_taken";
+      }
+
+      function isReady(course) {
+        if (getStatus(course.title) !== "not_taken") return false;
+        return course.prereqs.every(p => getStatus(p) === "completed");
+      }
+
+      function setStatus(title, status) {
+        state.statuses.set(title, status);
+        saveGraphToLocalStorage();
+        updateAllVisualState();
+      }
+
+      function cycleStatus(title) {
+        const cur = getStatus(title);
+        const next = cur === "not_taken" ? "in_progress" : cur === "in_progress" ? "completed" : "not_taken";
+        setStatus(title, next);
+      }
+
+      function saveGraphToLocalStorage() {
+        try {
+          const currentMd = serializeMarkdown();
+          state.rawMarkdown = currentMd;
+          if (currentMd === state.baseMarkdown) {
+            localStorage.removeItem(STORAGE_KEY);
+          } else {
+            localStorage.setItem(STORAGE_KEY, currentMd);
+          }
+        } catch (_) {}
+      }
+
+      function hasUnsavedChanges() {
+        return serializeMarkdown() !== state.baseMarkdown;
+      }
+
+      function getAncestors(title, out = new Set()) {
+        const c = state.courseByTitle.get(title);
+        if (!c) return out;
+        for (const p of c.prereqs) {
+          if (!out.has(p) && state.courseByTitle.has(p)) {
+            out.add(p);
+            getAncestors(p, out);
+          }
+        }
+        return out;
+      }
+
+      function getDescendants(title, out = new Set()) {
+        const nexts = state.unlocksMap.get(title) || [];
+        for (const n of nexts) {
+          if (!out.has(n)) {
+            out.add(n);
+            getDescendants(n, out);
+          }
+        }
+        return out;
+      }
+
+      function computeVisibleCourses() {
+        if (state.activeSubject === "all") {
+          return {
+            visible: state.courses.slice(),
+            external: new Set()
+          };
+        }
+        const primary = state.courses.filter(c => c.subjectId === state.activeSubject);
+        const primarySet = new Set(primary.map(c => c.title));
+        const external = new Set();
+
+        if (state.includeExternalPrereqs) {
+          for (const c of primary) {
+            for (const p of c.prereqs) {
+              if (!primarySet.has(p) && state.courseByTitle.has(p)) {
+                external.add(p);
+              }
+            }
+          }
+        }
+        const visible = state.courses.filter(c => primarySet.has(c.title) || external.has(c.title));
+        return { visible, external };
+      }
+
+      function layoutAndRenderGraph(shouldFit = false) {
+        const { visible, external } = computeVisibleCourses();
+        state.visibleSet = new Set(visible.map(c => c.title));
+        state.externalSet = external;
+        state.nodePositions.clear();
+
+        const CARD_W = 212;
+        const CARD_H = 74;
+        const GAP_X = 22;
+        const GAP_Y = 38;
+        const LANE_PAD_X = 24;
+        const LANE_PAD_TOP = 54;
+        const LANE_PAD_BOTTOM = 24;
+        const LANE_GAP = 28;
+
+        const isTB = state.orientation === "TB";
+
+        // Group visible courses by subjectId (in getAllSubjects() order)
+        const subjectsList = getAllSubjects();
+        const bySubject = new Map();
+        for (const s of subjectsList) bySubject.set(s.id, []);
+        for (const c of visible) {
+          if (!bySubject.has(c.subjectId)) bySubject.set(c.subjectId, []);
+          bySubject.get(c.subjectId).push(c);
+        }
+
+        const activeLanes = subjectsList.filter(s => (bySubject.get(s.id) || []).length > 0);
+        const laneRects = [];
+
+        // Compact depths within visible courses so focused views have no empty depth gaps
+        const depthsPresent = [...new Set(visible.map(c => c.depth))].sort((a, b) => a - b);
+        const depthRank = new Map(depthsPresent.map((d, i) => [d, i]));
+        const maxRank = Math.max(0, depthsPresent.length - 1);
+
+        let cursorPrimary = 36; // X for TB (lanes side by side), Y for LR (lanes stacked)
+        let maxCrossExtent = 0;
+
+        for (const subj of activeLanes) {
+          const list = bySubject.get(subj.id);
+          const layers = new Map();
+          for (const c of list) {
+            const r = depthRank.get(c.depth);
+            if (!layers.has(r)) layers.set(r, []);
+            layers.get(r).push(c);
+          }
+
+          let maxPerLayer = 1;
+          for (const arr of layers.values()) {
+            arr.sort((a, b) => a.title.localeCompare(b.title));
+            maxPerLayer = Math.max(maxPerLayer, arr.length);
+          }
+
+          if (isTB) {
+            const laneW = Math.max(260, LANE_PAD_X * 2 + maxPerLayer * CARD_W + (maxPerLayer - 1) * GAP_X);
+            const laneH = LANE_PAD_TOP + (maxRank + 1) * CARD_H + maxRank * GAP_Y + LANE_PAD_BOTTOM;
+            laneRects.push({ subj, x: cursorPrimary, y: 28, w: laneW, h: laneH, count: list.length });
+
+            for (const [rank, arr] of layers.entries()) {
+              const rowW = arr.length * CARD_W + (arr.length - 1) * GAP_X;
+              const startX = cursorPrimary + (laneW - rowW) / 2;
+              const y = 28 + LANE_PAD_TOP + rank * (CARD_H + GAP_Y);
+              arr.forEach((c, idx) => {
+                state.nodePositions.set(c.title, {
+                  x: startX + idx * (CARD_W + GAP_X),
+                  y,
+                  w: CARD_W,
+                  h: CARD_H
+                });
+              });
+            }
+            cursorPrimary += laneW + LANE_GAP;
+            maxCrossExtent = Math.max(maxCrossExtent, 28 + laneH + 40);
+          } else {
+            const laneH = Math.max(170, LANE_PAD_TOP + maxPerLayer * CARD_H + (maxPerLayer - 1) * 18 + LANE_PAD_BOTTOM);
+            const laneW = LANE_PAD_X * 2 + (maxRank + 1) * CARD_W + maxRank * 68;
+            laneRects.push({ subj, x: 28, y: cursorPrimary, w: laneW, h: laneH, count: list.length });
+
+            for (const [rank, arr] of layers.entries()) {
+              const colH = arr.length * CARD_H + (arr.length - 1) * 18;
+              const startY = cursorPrimary + LANE_PAD_TOP + (laneH - LANE_PAD_TOP - LANE_PAD_BOTTOM - colH) / 2;
+              const x = 28 + LANE_PAD_X + rank * (CARD_W + 68);
+              arr.forEach((c, idx) => {
+                state.nodePositions.set(c.title, {
+                  x,
+                  y: startY + idx * (CARD_H + 18),
+                  w: CARD_W,
+                  h: CARD_H
+                });
+              });
+            }
+            cursorPrimary += laneH + LANE_GAP;
+            maxCrossExtent = Math.max(maxCrossExtent, 28 + laneW + 40);
+          }
+        }
+
+        const worldW = isTB ? Math.max(1000, cursorPrimary + 20) : Math.max(1000, maxCrossExtent);
+        const worldH = isTB ? Math.max(700, maxCrossExtent) : Math.max(700, cursorPrimary + 20);
+        els.world.style.width = worldW + "px";
+        els.world.style.height = worldH + "px";
+        els.edges.setAttribute("width", worldW);
+        els.edges.setAttribute("height", worldH);
+
+        renderSwimlanes(laneRects);
+        renderEdges(visible, isTB);
+        renderNodes(visible);
+        updateAllVisualState();
+
+        if (shouldFit) fitToView(worldW, worldH);
+      }
+
+      function renderSwimlanes(laneRects) {
+        els.swimlanes.innerHTML = "";
+        for (const r of laneRects) {
+          const div = document.createElement("div");
+          div.className = "swimlane";
+          div.style.left = r.x + "px";
+          div.style.top = r.y + "px";
+          div.style.width = r.w + "px";
+          div.style.height = r.h + "px";
+          div.style.background = r.subj.bg;
+          div.style.borderColor = r.subj.color + "44";
+
+          const header = document.createElement("div");
+          header.className = "swimlane-header";
+          header.style.background = r.subj.color + "26";
+          header.style.border = `1px solid ${r.subj.color}66`;
+
+          const doneCount = state.courses.filter(
+            c => state.visibleSet.has(c.title) && c.subjectId === r.subj.id && getStatus(c.title) === "completed"
+          ).length;
+
+          header.innerHTML = `<span class="dot" style="background:${r.subj.color}"></span>${escapeHtml(r.subj.label)} <span style="opacity:.75;font-weight:500">(${doneCount}/${r.count})</span>`;
+          div.appendChild(header);
+          els.swimlanes.appendChild(div);
+        }
+      }
+
+      function renderEdges(visible, isTB) {
+        const defs = els.edges.querySelector("defs");
+        els.edges.innerHTML = "";
+        els.edges.appendChild(defs);
+
+        for (const target of visible) {
+          const tPos = state.nodePositions.get(target.title);
+          if (!tPos) continue;
+          for (const pTitle of target.prereqs) {
+            const sPos = state.nodePositions.get(pTitle);
+            if (!sPos) continue;
+
+            let d;
+            if (isTB) {
+              const x1 = sPos.x + sPos.w / 2;
+              const y1 = sPos.y + sPos.h;
+              const x2 = tPos.x + tPos.w / 2;
+              const y2 = tPos.y;
+              const dy = Math.max(28, Math.abs(y2 - y1) * 0.45);
+              d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+            } else {
+              const x1 = sPos.x + sPos.w;
+              const y1 = sPos.y + sPos.h / 2;
+              const x2 = tPos.x;
+              const y2 = tPos.y + tPos.h / 2;
+              const dx = Math.max(28, Math.abs(x2 - x1) * 0.45);
+              d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+            }
+
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", d);
+            path.setAttribute("class", "edge-path");
+            path.dataset.source = pTitle;
+            path.dataset.target = target.title;
+            els.edges.appendChild(path);
+          }
+        }
+      }
+
+      function renderNodes(visible) {
+        els.nodes.innerHTML = "";
+        for (const c of visible) {
+          const pos = state.nodePositions.get(c.title);
+          if (!pos) continue;
+          const subj = getSubject(c.subjectId);
+          const card = document.createElement("div");
+          card.className = "node-card";
+          card.dataset.title = c.title;
+          card.style.left = pos.x + "px";
+          card.style.top = pos.y + "px";
+          card.style.borderTop = `3px solid ${subj.color}`;
+
+          const isRoot = c.prereqs.length === 0;
+          card.innerHTML = `
+            <div class="node-top">
+              <div class="node-title" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</div>
+              <button class="node-toggle" title="Click to cycle status (Not Taken → In Progress → Completed)"></button>
+            </div>
+            <div class="node-bottom">
+              <span class="node-subgroup" title="${escapeHtml(c.subgroup)}">${escapeHtml(c.subgroup)}</span>
+              <span class="badge-chip ${isRoot ? "badge-root" : ""}" style="${isRoot ? "" : "display:none"}">${isRoot ? "ROOT" : ""}</span>
+            </div>
+          `;
+
+          card.querySelector(".node-toggle").addEventListener("click", (e) => {
+            e.stopPropagation();
+            cycleStatus(c.title);
+          });
+
+          card.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (e.shiftKey) {
+              cycleStatus(c.title);
+              return;
+            }
+            selectCourse(c.title);
+          });
+
+          els.nodes.appendChild(card);
+        }
+      }
+
+      function updateAllVisualState() {
+        const ancestors = state.selectedTitle ? getAncestors(state.selectedTitle) : new Set();
+        const descendants = state.selectedTitle ? getDescendants(state.selectedTitle) : new Set();
+        const hasSelection = Boolean(state.selectedTitle && state.visibleSet.has(state.selectedTitle));
+
+        let done = 0, prog = 0, ready = 0;
+        for (const c of state.courses) {
+          const st = getStatus(c.title);
+          if (st === "completed") done++;
+          else if (st === "in_progress") prog++;
+          if (isReady(c)) ready++;
+        }
+
+        document.getElementById("cnt-completed").textContent = done;
+        document.getElementById("cnt-progress").textContent = prog;
+        document.getElementById("cnt-ready").textContent = ready;
+        document.getElementById("cnt-total").textContent = state.courses.length;
+        const pct = state.courses.length ? Math.round((done / state.courses.length) * 100) : 0;
+        document.getElementById("summary-sub").textContent = `${done} of ${state.courses.length} completed (${pct}%) · Click nodes to inspect or toggle`;
+        els.unsavedBadge.style.display = hasUnsavedChanges() ? "inline-block" : "none";
+
+        // Update subject bar pills
+        renderSubjectBar();
+
+        // Update node classes & toggle icons
+        for (const card of els.nodes.children) {
+          const title = card.dataset.title;
+          const c = state.courseByTitle.get(title);
+          const st = getStatus(title);
+          const readyFlag = isReady(c);
+          const isExt = state.externalSet.has(title);
+
+          card.classList.remove("status-completed", "status-in_progress", "status-not_taken", "is-ready", "is-external", "is-selected", "is-ancestor", "is-descendant", "dimmed");
+          card.classList.add(`status-${st}`);
+          if (readyFlag) card.classList.add("is-ready");
+          if (isExt) card.classList.add("is-external");
+
+          const toggleBtn = card.querySelector(".node-toggle");
+          toggleBtn.textContent = st === "completed" ? "✓" : st === "in_progress" ? "◐" : "";
+
+          const chip = card.querySelector(".badge-chip");
+          if (readyFlag) {
+            chip.style.display = "inline-block";
+            chip.className = "badge-chip badge-ready";
+            chip.textContent = "READY";
+          } else if (c.prereqs.length === 0) {
+            chip.style.display = "inline-block";
+            chip.className = "badge-chip badge-root";
+            chip.textContent = "ROOT";
+          } else {
+            chip.style.display = "none";
+          }
+
+          if (hasSelection) {
+            if (title === state.selectedTitle) card.classList.add("is-selected");
+            else if (ancestors.has(title)) card.classList.add("is-ancestor");
+            else if (descendants.has(title)) card.classList.add("is-descendant");
+            else card.classList.add("dimmed");
+          } else if (state.onlyReadyHighlight && !readyFlag) {
+            card.classList.add("dimmed");
+          }
+        }
+
+        // Update edges
+        for (const path of els.edges.querySelectorAll(".edge-path")) {
+          const s = path.dataset.source;
+          const t = path.dataset.target;
+          path.classList.remove("edge-completed", "edge-ancestor", "edge-descendant", "dimmed");
+          let marker = "url(#arrow-default)";
+
+          if (hasSelection) {
+            const inAnc = (t === state.selectedTitle || ancestors.has(t)) && (s === state.selectedTitle || ancestors.has(s));
+            const inDesc = (s === state.selectedTitle || descendants.has(s)) && (t === state.selectedTitle || descendants.has(t));
+            if (inAnc) {
+              path.classList.add("edge-ancestor");
+              marker = "url(#arrow-ancestor)";
+            } else if (inDesc) {
+              path.classList.add("edge-descendant");
+              marker = "url(#arrow-descendant)";
+            } else {
+              path.classList.add("dimmed");
+            }
+          } else {
+            if (state.onlyReadyHighlight) path.classList.add("dimmed");
+            if (getStatus(s) === "completed") {
+              path.classList.add("edge-completed");
+              marker = "url(#arrow-completed)";
+            }
+          }
+          path.setAttribute("marker-end", marker);
+        }
+
+        if (state.selectedTitle) renderInspector(state.selectedTitle);
+      }
+
+      function renderSubjectBar() {
+        const subjectsList = getAllSubjects();
+        const counts = new Map();
+        for (const s of subjectsList) counts.set(s.id, { done: 0, total: 0 });
+        for (const c of state.courses) {
+          if (!counts.has(c.subjectId)) counts.set(c.subjectId, { done: 0, total: 0 });
+          const b = counts.get(c.subjectId);
+          b.total++;
+          if (getStatus(c.title) === "completed") b.done++;
+        }
+
+        els.subjectBar.innerHTML = "";
+        const allDone = state.courses.filter(c => getStatus(c.title) === "completed").length;
+        const allPill = document.createElement("button");
+        allPill.className = "subject-pill" + (state.activeSubject === "all" ? " active" : "");
+        allPill.innerHTML = `All Subjects <span class="subject-count">${allDone}/${state.courses.length}</span>`;
+        allPill.addEventListener("click", () => {
+          state.activeSubject = "all";
+          layoutAndRenderGraph(true);
+        });
+        els.subjectBar.appendChild(allPill);
+
+        for (const s of subjectsList) {
+          const b = counts.get(s.id) || { done: 0, total: 0 };
+          const pill = document.createElement("button");
+          pill.className = "subject-pill" + (state.activeSubject === s.id ? " active" : "");
+          pill.style.setProperty("--pill-color", s.color);
+          pill.style.setProperty("--pill-bg", s.color + "24");
+          const delHtml = (s.isCustom && b.total === 0)
+            ? `<span class="pill-del" title="Remove empty group" data-del-group="${escapeHtml(s.id)}">✕</span>`
+            : "";
+          pill.innerHTML = `<span class="dot" style="background:${s.color}"></span>${escapeHtml(s.label)} <span class="subject-count">${b.done}/${b.total}</span>${delHtml}`;
+          pill.addEventListener("click", (e) => {
+            if (e.target && e.target.closest("[data-del-group]")) {
+              e.stopPropagation();
+              state.customGroups = state.customGroups.filter(g => g.id !== s.id);
+              saveCustomGroups(state.customGroups);
+              if (state.activeSubject === s.id) {
+                state.activeSubject = "all";
+              }
+              layoutAndRenderGraph(true);
+              showToast(`Removed group "${s.label}"`);
+              return;
+            }
+            state.activeSubject = s.id;
+            layoutAndRenderGraph(true);
+          });
+          els.subjectBar.appendChild(pill);
+        }
+
+        const addGroupPill = document.createElement("button");
+        addGroupPill.className = "subject-pill add-group-pill";
+        addGroupPill.id = "btn-add-group";
+        addGroupPill.title = "Create a new subject group (domain)";
+        addGroupPill.textContent = "+ New Group";
+        addGroupPill.addEventListener("click", () => {
+          if (typeof openAddGroupModal === "function") openAddGroupModal();
+        });
+        els.subjectBar.appendChild(addGroupPill);
+
+        if (state.activeSubject !== "all") {
+          const label = document.createElement("label");
+          label.className = "ext-toggle";
+          label.innerHTML = `<input type="checkbox" ${state.includeExternalPrereqs ? "checked" : ""} /> External prereqs`;
+          label.querySelector("input").addEventListener("change", (e) => {
+            state.includeExternalPrereqs = e.target.checked;
+            layoutAndRenderGraph(true);
+          });
+          els.subjectBar.appendChild(label);
+        }
+      }
+
+      function selectCourse(title) {
+        if (!state.courseByTitle.has(title)) return;
+        if (state.selectedTitle !== title) state.subjectsAccordionOpen = false;
+        state.selectedTitle = title;
+        els.inspector.classList.remove("collapsed");
+        updateAllVisualState();
+      }
+
+      function focusAndSelectCourse(title) {
+        const c = state.courseByTitle.get(title);
+        if (!c) return;
+        if (!state.visibleSet.has(title)) {
+          state.activeSubject = "all";
+          layoutAndRenderGraph(false);
+        }
+        selectCourse(title);
+        const pos = state.nodePositions.get(title);
+        if (pos) {
+          const rect = els.viewport.getBoundingClientRect();
+          state.zoom = Math.max(state.zoom, 0.9);
+          state.panX = rect.width / 2 - (pos.x + pos.w / 2) * state.zoom;
+          state.panY = rect.height / 2 - (pos.y + pos.h / 2) * state.zoom;
+          applyTransform();
+        }
+      }
+
+      function renderInspector(title) {
+        const c = state.courseByTitle.get(title);
+        if (!c) return;
+        const subj = getSubject(c.subjectId);
+        const st = getStatus(title);
+        const readyFlag = isReady(c);
+        const unlocks = state.unlocksMap.get(title) || [];
+        const anc = getAncestors(title);
+        const desc = getDescendants(title);
+
+        els.insTitle.textContent = c.title;
+        els.insSub.textContent = `${c.domain} · ${c.subgroup}`;
+
+        const chipHtml = (t) => {
+          const cst = getStatus(t);
+          const icon = cst === "completed" ? "✓" : cst === "in_progress" ? "◐" : "○";
+          const col = cst === "completed" ? "#34d399" : cst === "in_progress" ? "#fbbf24" : "#94a3b8";
+          return `<button class="course-chip" data-jump="${escapeHtml(t)}"><span style="color:${col};font-weight:800">${icon}</span><span>${escapeHtml(t)}</span></button>`;
+        };
+
+        const topics = getCourseTopics(title);
+
+        els.insBody.innerHTML = `
+          <div class="meta-row">
+            <span class="meta-tag" style="border-color:${subj.color}88;color:#fff;background:${subj.color}26">${escapeHtml(subj.label)}</span>
+            <span class="meta-tag">${c.depth === 0 ? "Root Course" : `Depth ${c.depth}`}</span>
+            ${readyFlag ? `<span class="meta-tag" style="border-color:#22d3ee;color:#67e8f9;background:rgba(34,211,238,0.16)">Ready to Take Next</span>` : ""}
+          </div>
+
+          <div>
+            <div class="section-label">Course Status</div>
+            <div class="segmented">
+              <button class="seg-btn ${st === "not_taken" ? "active" : ""}" data-status="not_taken">Not Taken</button>
+              <button class="seg-btn ${st === "in_progress" ? "active" : ""}" data-status="in_progress">In Progress</button>
+              <button class="seg-btn ${st === "completed" ? "active" : ""}" data-status="completed">Completed</button>
+            </div>
+          </div>
+
+          <details class="accordion" id="ins-subjects-accordion" ${state.subjectsAccordionOpen ? "open" : ""}>
+            <summary class="accordion-summary">
+              <span class="accordion-title-wrap">
+                <span>Subjects</span>
+                <span class="accordion-badge">${topics.length} topics</span>
+              </span>
+              <span class="acc-chevron">▾</span>
+            </summary>
+            <div class="accordion-content">
+              ${topics.length
+                ? `<ol class="topics-list">${topics.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ol>`
+                : `<div style="font-size:12px;color:var(--muted)">No syllabus subjects listed for this course.</div>`}
+            </div>
+          </details>
+
+          <div>
+            <div class="section-label">Learning Resources</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="resource-card">
+                <span style="font-size:10.5px;color:var(--muted);font-weight:700">FREE ONLINE RESOURCE</span>
+                ${c.freeResource
+                  ? `<a class="resource-link" href="${safeUrl(c.freeResource.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.freeResource.label)} ↗</a>`
+                  : `<span style="color:var(--muted)">None listed</span>`}
+              </div>
+              <div class="resource-card">
+                <span style="font-size:10.5px;color:var(--muted);font-weight:700">SYLLABUS</span>
+                ${c.syllabus
+                  ? `<a class="resource-link" href="${safeUrl(c.syllabus.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.syllabus.label)} ↗</a>`
+                  : `<span style="color:var(--muted)">None listed</span>`}
+              </div>
+              <div class="resource-card">
+                <span style="font-size:10.5px;color:var(--muted);font-weight:700">MOST POPULAR TEXTBOOK</span>
+                <span style="color:#f1f5f9;line-height:1.4">${c.textbook
+                  ? escapeHtml(c.textbook)
+                      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, lbl, url) => `<a class="resource-link" href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${lbl}</a>`)
+                      .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+                  : "None listed"}</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Prerequisites (${c.prereqs.length} direct · ${anc.size} total)</div>
+            <div class="chip-list">
+              ${c.prereqs.length ? c.prereqs.map(chipHtml).join("") : `<span style="color:var(--muted)">None (Root foundation course)</span>`}
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Unlocks (${unlocks.length} direct · ${desc.size} total)</div>
+            <div class="chip-list">
+              ${unlocks.length ? unlocks.map(chipHtml).join("") : `<span style="color:var(--muted)">Capstone / terminal node</span>`}
+            </div>
+          </div>
+
+          <div class="danger-zone">
+            <span style="font-size:11.5px;color:var(--muted)">Remove from graph</span>
+            <button class="btn danger" id="ins-delete-btn">Delete Course</button>
+          </div>
+        `;
+
+        const accEl = document.getElementById("ins-subjects-accordion");
+        if (accEl) {
+          accEl.addEventListener("toggle", () => {
+            state.subjectsAccordionOpen = accEl.open;
+          });
+        }
+        els.insBody.querySelectorAll(".seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => setStatus(title, btn.dataset.status));
+        });
+        els.insBody.querySelectorAll("[data-jump]").forEach(btn => {
+          btn.addEventListener("click", () => focusAndSelectCourse(btn.dataset.jump));
+        });
+        document.getElementById("ins-delete-btn").addEventListener("click", () => deleteCourse(title));
+      }
+
+      function deleteCourse(title) {
+        const unlocks = state.unlocksMap.get(title) || [];
+        const msg = unlocks.length
+          ? `Delete "${title}"? It will also be removed from the prerequisites of ${unlocks.length} downstream course(s).`
+          : `Delete "${title}" from the knowledge graph?`;
+        if (!window.confirm(msg)) return;
+
+        state.courses = state.courses.filter(c => c.title !== title);
+        state.statuses.delete(title);
+        const customTopics = loadCustomTopics();
+        if (title in customTopics) {
+          delete customTopics[title];
+          saveCustomTopics(customTopics);
+        }
+        for (const c of state.courses) {
+          c.prereqs = c.prereqs.filter(p => p !== title);
+        }
+
+        const { byTitle, unlocks: newUnlocks } = computeGraphMetadata(state.courses);
+        state.courseByTitle = byTitle;
+        state.unlocksMap = newUnlocks;
+        state.selectedTitle = null;
+        els.inspector.classList.add("collapsed");
+        saveGraphToLocalStorage();
+        layoutAndRenderGraph(false);
+        showToast(`Deleted "${title}"`);
+      }
+
+      // Pan & Zoom
+      function applyTransform() {
+        els.world.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+        els.zoomLabel.textContent = Math.round(state.zoom * 100) + "%";
+      }
+
+      function fitToView(worldW, worldH) {
+        const w = worldW || parseFloat(els.world.style.width) || 1400;
+        const h = worldH || parseFloat(els.world.style.height) || 900;
+        const rect = els.viewport.getBoundingClientRect();
+        const scale = Math.min((rect.width - 40) / w, (rect.height - 40) / h, 1.05);
+        state.zoom = Math.max(0.18, scale);
+        state.panX = Math.max(16, (rect.width - w * state.zoom) / 2);
+        state.panY = Math.max(16, (rect.height - h * state.zoom) / 2);
+        applyTransform();
+      }
+
+      function initPanZoom() {
+        let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+        els.viewport.addEventListener("mousedown", (e) => {
+          if (e.target.closest(".node-card") || e.target.closest(".canvas-controls")) return;
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          origX = state.panX;
+          origY = state.panY;
+          els.viewport.classList.add("panning");
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          if (!dragging) return;
+          state.panX = origX + (e.clientX - startX);
+          state.panY = origY + (e.clientY - startY);
+          applyTransform();
+        });
+
+        window.addEventListener("mouseup", (e) => {
+          if (dragging && Math.hypot(e.clientX - startX, e.clientY - startY) < 4 && !e.target.closest(".node-card")) {
+            state.selectedTitle = null;
+            updateAllVisualState();
+          }
+          dragging = false;
+          els.viewport.classList.remove("panning");
+        });
+
+        els.viewport.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const rect = els.viewport.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          const nextZoom = Math.min(2.2, Math.max(0.16, state.zoom * factor));
+          const ratio = nextZoom / state.zoom;
+          state.panX = mx - (mx - state.panX) * ratio;
+          state.panY = my - (my - state.panY) * ratio;
+          state.zoom = nextZoom;
+          applyTransform();
+        }, { passive: false });
+
+        document.getElementById("zoom-in").addEventListener("click", () => {
+          state.zoom = Math.min(2.2, state.zoom * 1.18);
+          applyTransform();
+        });
+        document.getElementById("zoom-out").addEventListener("click", () => {
+          state.zoom = Math.max(0.16, state.zoom * 0.85);
+          applyTransform();
+        });
+        document.getElementById("zoom-fit").addEventListener("click", () => fitToView());
+      }
+
+      function initSearch() {
+        function updateResults() {
+          const q = els.searchInput.value.trim().toLowerCase();
+          els.searchClear.style.display = q ? "block" : "none";
+          if (!q) {
+            els.searchResults.style.display = "none";
+            return;
+          }
+          const matches = state.courses.filter(c =>
+            c.title.toLowerCase().includes(q) ||
+            c.subgroup.toLowerCase().includes(q) ||
+            c.textbook.toLowerCase().includes(q)
+          ).slice(0, 14);
+
+          if (!matches.length) {
+            els.searchResults.innerHTML = `<div class="search-item"><span class="search-item-meta">No matching courses</span></div>`;
+          } else {
+            els.searchResults.innerHTML = matches.map(c => {
+              const subj = getSubject(c.subjectId);
+              return `
+                <div class="search-item" data-title="${escapeHtml(c.title)}">
+                  <div>
+                    <div class="search-item-title">${escapeHtml(c.title)}</div>
+                    <div class="search-item-meta">${escapeHtml(subj.label)} · ${escapeHtml(c.subgroup)}</div>
+                  </div>
+                  <span class="dot" style="background:${subj.color}"></span>
+                </div>
+              `;
+            }).join("");
+            els.searchResults.querySelectorAll("[data-title]").forEach(item => {
+              item.addEventListener("click", () => {
+                els.searchResults.style.display = "none";
+                focusAndSelectCourse(item.dataset.title);
+              });
+            });
+          }
+          els.searchResults.style.display = "block";
+        }
+
+        els.searchInput.addEventListener("input", updateResults);
+        els.searchInput.addEventListener("focus", updateResults);
+        els.searchClear.addEventListener("click", () => {
+          els.searchInput.value = "";
+          updateResults();
+        });
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest(".search-wrap")) els.searchResults.style.display = "none";
+        });
+      }
+
+      async function openMarkdownFile() {
+        if (window.showOpenFilePicker) {
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              types: [{ description: "Markdown Files", accept: { "text/markdown": [".md", ".markdown"] } }]
+            });
+            const file = await handle.getFile();
+            const text = await file.text();
+            state.fileHandle = handle;
+            loadMarkdownData(text, false);
+            showToast(`Loaded ${file.name} (direct save enabled)`);
+            return;
+          } catch (err) {
+            if (err.name === "AbortError") return;
+          }
+        }
+        els.fileFallback.click();
+      }
+
+      async function saveMarkdownFile() {
+        const updatedMd = serializeMarkdown();
+        if (state.fileHandle && state.fileHandle.createWritable) {
+          try {
+            const writable = await state.fileHandle.createWritable();
+            await writable.write(updatedMd);
+            await writable.close();
+            state.baseMarkdown = updatedMd;
+            state.rawMarkdown = updatedMd;
+            localStorage.removeItem(STORAGE_KEY);
+            updateAllVisualState();
+            showToast("Saved directly to EE_Physics_Knowledge_Graph.md!");
+            return;
+          } catch (_) {}
+        }
+
+        const blob = new Blob([updatedMd], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "EE_Physics_Knowledge_Graph.md";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        state.baseMarkdown = updatedMd;
+        state.rawMarkdown = updatedMd;
+        localStorage.removeItem(STORAGE_KEY);
+        updateAllVisualState();
+        showToast("Downloaded updated EE_Physics_Knowledge_Graph.md");
+      }
+
+      function applyMarkdownToState(mdText, normalizeBase = false) {
+        state.rawMarkdown = mdText;
+        state.courses = parseMarkdown(mdText);
+        const { byTitle, unlocks } = computeGraphMetadata(state.courses);
+        state.courseByTitle = byTitle;
+        state.unlocksMap = unlocks;
+        state.statuses = new Map(state.courses.map(c => [c.title, c.initialStatus]));
+        state.selectedTitle = null;
+        els.inspector.classList.add("collapsed");
+        if (normalizeBase) {
+          state.baseMarkdown = serializeMarkdown();
+          state.rawMarkdown = state.baseMarkdown;
+        }
+        layoutAndRenderGraph(true);
+      }
+
+      function loadMarkdownData(mdText, restoreLocalStorage = true, normalizeBlankBase = false) {
+        state.baseMarkdown = mdText;
+        let effectiveMd = mdText;
+        let restored = false;
+        if (restoreLocalStorage) {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              effectiveMd = saved;
+              restored = true;
+            }
+          } catch (_) {}
+        } else {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        }
+        applyMarkdownToState(effectiveMd, normalizeBlankBase && !restored);
+      }
+
+      // Add & Edit Course Modal
+      function initCourseModal() {
+        const backdrop = document.getElementById("add-modal-backdrop");
+        const modalTitleEl = document.getElementById("add-modal-title");
+        const submitBtn = document.getElementById("add-submit");
+        const errBox = document.getElementById("add-error");
+        const fTitle = document.getElementById("f-title");
+        const fStatus = document.getElementById("f-status");
+        const fDomain = document.getElementById("f-domain");
+        const fSubgroup = document.getElementById("f-subgroup");
+        const fSubCustom = document.getElementById("f-subgroup-custom");
+        const fResLabel = document.getElementById("f-res-label");
+        const fResUrl = document.getElementById("f-res-url");
+        const fSylLabel = document.getElementById("f-syl-label");
+        const fSylUrl = document.getElementById("f-syl-url");
+        const fTextbook = document.getElementById("f-textbook");
+        const fTopics = document.getElementById("f-topics");
+        const prereqFilter = document.getElementById("prereq-filter");
+        const prereqTags = document.getElementById("prereq-tags");
+        const prereqList = document.getElementById("prereq-list");
+        const unlockFilter = document.getElementById("unlock-filter");
+        const unlockTags = document.getElementById("unlock-tags");
+        const unlockList = document.getElementById("unlock-list");
+
+        const pickedPrereqs = new Set();
+        const pickedUnlocks = new Set();
+        let editingOriginalTitle = null;
+
+        function showError(msg) {
+          errBox.textContent = msg;
+          errBox.style.display = msg ? "block" : "none";
+        }
+
+        function getDomainSubgroups() {
+          const doms = [];
+          const subByDom = new Map();
+          for (const c of state.courses) {
+            if (!subByDom.has(c.domain)) {
+              doms.push(c.domain);
+              subByDom.set(c.domain, []);
+            }
+            const arr = subByDom.get(c.domain);
+            if (c.subgroup && !arr.includes(c.subgroup)) arr.push(c.subgroup);
+          }
+          for (const g of state.customGroups) {
+            if (g.domain && !subByDom.has(g.domain)) {
+              doms.push(g.domain);
+              subByDom.set(g.domain, g.defaultSubgroup ? [g.defaultSubgroup] : []);
+            } else if (g.domain && g.defaultSubgroup) {
+              const arr = subByDom.get(g.domain);
+              if (!arr.includes(g.defaultSubgroup)) arr.push(g.defaultSubgroup);
+            }
+          }
+          return { doms, subByDom };
+        }
+
+        function populateDomains(selectedDomain = null, selectedSubgroup = null) {
+          const { doms, subByDom } = getDomainSubgroups();
+          fDomain.innerHTML = doms.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+          if (selectedDomain && doms.includes(selectedDomain)) {
+            fDomain.value = selectedDomain;
+          }
+          function refreshSubs(preferSub = null) {
+            const subs = subByDom.get(fDomain.value) || [];
+            fSubgroup.innerHTML = subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("") +
+              `<option value="__custom__">+ Custom subgroup…</option>`;
+            if (preferSub) {
+              if (subs.includes(preferSub)) {
+                fSubgroup.value = preferSub;
+                fSubCustom.value = "";
+              } else {
+                fSubgroup.value = "__custom__";
+                fSubCustom.value = preferSub;
+              }
+            }
+            fSubCustom.style.display = fSubgroup.value === "__custom__" ? "block" : "none";
+          }
+          fDomain.onchange = () => refreshSubs(null);
+          fSubgroup.onchange = () => {
+            fSubCustom.style.display = fSubgroup.value === "__custom__" ? "block" : "none";
+          };
+          refreshSubs(selectedSubgroup);
+        }
+
+        function getAncestorsExcluding(title, skipTitle, out = new Set()) {
+          const c = state.courseByTitle.get(title);
+          if (!c) return out;
+          for (const p of c.prereqs) {
+            if (p === skipTitle) continue;
+            if (!out.has(p) && state.courseByTitle.has(p)) {
+              out.add(p);
+              getAncestorsExcluding(p, skipTitle, out);
+            }
+          }
+          return out;
+        }
+
+        function getDescendantsExcluding(title, skipTitle, out = new Set()) {
+          const nexts = state.unlocksMap.get(title) || [];
+          for (const n of nexts) {
+            if (n === skipTitle) continue;
+            if (!out.has(n)) {
+              out.add(n);
+              getDescendantsExcluding(n, skipTitle, out);
+            }
+          }
+          return out;
+        }
+
+        function getForbiddenUnlocks() {
+          const forbidden = new Set(pickedPrereqs);
+          for (const p of pickedPrereqs) {
+            for (const anc of getAncestorsExcluding(p, editingOriginalTitle)) forbidden.add(anc);
+          }
+          return forbidden;
+        }
+
+        function getForbiddenPrereqs() {
+          const forbidden = new Set(pickedUnlocks);
+          for (const u of pickedUnlocks) {
+            for (const desc of getDescendantsExcluding(u, editingOriginalTitle)) forbidden.add(desc);
+          }
+          return forbidden;
+        }
+
+        function renderPickers() {
+          const sorted = state.courses
+            .filter(c => c.title !== editingOriginalTitle)
+            .sort((a, b) => a.title.localeCompare(b.title));
+          const pQuery = prereqFilter.value.trim().toLowerCase();
+          const uQuery = unlockFilter.value.trim().toLowerCase();
+          const forbidU = getForbiddenUnlocks();
+          const forbidP = getForbiddenPrereqs();
+
+          for (const u of [...pickedUnlocks]) { if (forbidU.has(u)) pickedUnlocks.delete(u); }
+
+          prereqTags.innerHTML = [...pickedPrereqs].map(t =>
+            `<span class="sel-tag">${escapeHtml(t)} <button type="button" data-rm-p="${escapeHtml(t)}">×</button></span>`
+          ).join("");
+          prereqTags.querySelectorAll("[data-rm-p]").forEach(btn => {
+            btn.addEventListener("click", () => { pickedPrereqs.delete(btn.dataset.rmP); renderPickers(); });
+          });
+
+          unlockTags.innerHTML = [...pickedUnlocks].map(t =>
+            `<span class="sel-tag">${escapeHtml(t)} <button type="button" data-rm-u="${escapeHtml(t)}">×</button></span>`
+          ).join("");
+          unlockTags.querySelectorAll("[data-rm-u]").forEach(btn => {
+            btn.addEventListener("click", () => { pickedUnlocks.delete(btn.dataset.rmU); renderPickers(); });
+          });
+
+          prereqList.innerHTML = sorted
+            .filter(c => !pQuery || c.title.toLowerCase().includes(pQuery))
+            .map(c => {
+              const disabled = forbidP.has(c.title);
+              const checked = pickedPrereqs.has(c.title);
+              return `<label class="picker-item ${disabled ? "disabled" : ""}">
+                <input type="checkbox" data-p="${escapeHtml(c.title)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} />
+                <span>${escapeHtml(c.title)}</span>
+              </label>`;
+            }).join("");
+
+          prereqList.querySelectorAll("input[data-p]").forEach(cb => {
+            cb.addEventListener("change", () => {
+              if (cb.checked) pickedPrereqs.add(cb.dataset.p);
+              else pickedPrereqs.delete(cb.dataset.p);
+              renderPickers();
+            });
+          });
+
+          unlockList.innerHTML = sorted
+            .filter(c => !uQuery || c.title.toLowerCase().includes(uQuery))
+            .map(c => {
+              const disabled = forbidU.has(c.title);
+              const checked = pickedUnlocks.has(c.title);
+              return `<label class="picker-item ${disabled ? "disabled" : ""}">
+                <input type="checkbox" data-u="${escapeHtml(c.title)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} />
+                <span>${escapeHtml(c.title)}</span>
+              </label>`;
+            }).join("");
+
+          unlockList.querySelectorAll("input[data-u]").forEach(cb => {
+            cb.addEventListener("change", () => {
+              if (cb.checked) pickedUnlocks.add(cb.dataset.u);
+              else pickedUnlocks.delete(cb.dataset.u);
+              renderPickers();
+            });
+          });
+        }
+
+        function openAddModal() {
+          editingOriginalTitle = null;
+          modalTitleEl.textContent = "Add New Course";
+          submitBtn.textContent = "Add Course";
+          showError("");
+          fTitle.value = "";
+          fStatus.value = "not_taken";
+          fResLabel.value = "";
+          fResUrl.value = "";
+          fSylLabel.value = "";
+          fSylUrl.value = "";
+          fTextbook.value = "";
+          fTopics.value = "";
+          fSubCustom.value = "";
+          prereqFilter.value = "";
+          unlockFilter.value = "";
+          pickedPrereqs.clear();
+          pickedUnlocks.clear();
+          const activeSubj = state.activeSubject !== "all" ? getSubject(state.activeSubject) : null;
+          if (activeSubj && activeSubj.domain) {
+            populateDomains(activeSubj.domain, activeSubj.defaultSubgroup || null);
+          } else {
+            populateDomains();
+          }
+          renderPickers();
+          backdrop.classList.add("open");
+          fTitle.focus();
+        }
+
+        function openEditModal(title) {
+          const c = state.courseByTitle.get(title);
+          if (!c) return;
+          editingOriginalTitle = title;
+          modalTitleEl.textContent = "Edit Course";
+          submitBtn.textContent = "Save Changes";
+          showError("");
+          fTitle.value = c.title;
+          fStatus.value = getStatus(c.title);
+          fResLabel.value = c.freeResource ? c.freeResource.label : "";
+          fResUrl.value = c.freeResource ? c.freeResource.url : "";
+          fSylLabel.value = c.syllabus ? c.syllabus.label : "";
+          fSylUrl.value = c.syllabus ? c.syllabus.url : "";
+          fTextbook.value = c.textbook || "";
+          fTopics.value = getCourseTopics(c.title).join("\n");
+          fSubCustom.value = "";
+          prereqFilter.value = "";
+          unlockFilter.value = "";
+          pickedPrereqs.clear();
+          for (const p of c.prereqs) pickedPrereqs.add(p);
+          pickedUnlocks.clear();
+          for (const u of (state.unlocksMap.get(c.title) || [])) pickedUnlocks.add(u);
+          populateDomains(c.domain, c.subgroup);
+          renderPickers();
+          backdrop.classList.add("open");
+          fTitle.focus();
+        }
+
+        openEditCourseModal = openEditModal;
+
+        function closeModal() {
+          backdrop.classList.remove("open");
+        }
+
+        function findSectionInsertIndex(domain, subgroup) {
+          let insertIdx = state.courses.length;
+          for (let i = state.courses.length - 1; i >= 0; i--) {
+            if (state.courses[i].domain === domain && state.courses[i].subgroup === subgroup) {
+              return i + 1;
+            }
+          }
+          for (let i = state.courses.length - 1; i >= 0; i--) {
+            if (state.courses[i].domain === domain) {
+              return i + 1;
+            }
+          }
+          return insertIdx;
+        }
+
+        prereqFilter.addEventListener("input", renderPickers);
+        unlockFilter.addEventListener("input", renderPickers);
+        document.getElementById("btn-add").addEventListener("click", openAddModal);
+        document.getElementById("add-modal-close").addEventListener("click", closeModal);
+        document.getElementById("add-cancel").addEventListener("click", closeModal);
+        backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+        submitBtn.addEventListener("click", () => {
+          const title = fTitle.value.trim();
+          if (!title) { showError("Please enter a course name."); return; }
+          if (title !== editingOriginalTitle && state.courseByTitle.has(title)) {
+            showError(`A course named "${title}" already exists.`);
+            return;
+          }
+
+          const resUrl = fResUrl.value.trim();
+          const resLabel = fResLabel.value.trim();
+          if (resUrl && !/^https?:\/\/\S+$/i.test(resUrl)) { showError("Free Resource URL must start with http:// or https://"); return; }
+
+          const sylUrl = fSylUrl.value.trim();
+          const sylLabel = fSylLabel.value.trim();
+          if (sylUrl && !/^https?:\/\/\S+$/i.test(sylUrl)) { showError("Syllabus URL must start with http:// or https://"); return; }
+
+          const domain = fDomain.value;
+          const subgroup = fSubgroup.value === "__custom__" ? fSubCustom.value.trim() : fSubgroup.value;
+          if (!subgroup) { showError("Please select or enter a subgroup."); return; }
+
+          const topicLines = fTopics.value
+            .split(/\r?\n/)
+            .map(s => s.trim())
+            .filter(Boolean);
+
+          if (editingOriginalTitle === null) {
+            const newCourse = {
+              title,
+              domain,
+              subgroup,
+              subjectId: mapSubject(domain, subgroup),
+              initialStatus: fStatus.value,
+              prereqs: [...pickedPrereqs],
+              freeResource: resUrl ? { label: resLabel || resUrl, url: resUrl } : null,
+              syllabus: sylUrl ? { label: sylLabel || sylUrl, url: sylUrl } : null,
+              textbook: fTextbook.value.trim(),
+              depth: 0
+            };
+
+            const insertIdx = findSectionInsertIndex(domain, subgroup);
+            state.courses.splice(insertIdx, 0, newCourse);
+            state.statuses.set(title, fStatus.value);
+
+            if (topicLines.length) {
+              const customTopics = loadCustomTopics();
+              customTopics[title] = topicLines;
+              saveCustomTopics(customTopics);
+            }
+
+            for (const targetTitle of pickedUnlocks) {
+              const targetCourse = state.courses.find(c => c.title === targetTitle);
+              if (targetCourse && !targetCourse.prereqs.includes(title)) {
+                targetCourse.prereqs.push(title);
+              }
+            }
+          } else {
+            const oldTitle = editingOriginalTitle;
+            const courseIdx = state.courses.findIndex(c => c.title === oldTitle);
+            if (courseIdx === -1) return;
+            const edited = state.courses[courseIdx];
+            const sectionChanged = edited.domain !== domain || edited.subgroup !== subgroup;
+
+            edited.title = title;
+            edited.domain = domain;
+            edited.subgroup = subgroup;
+            edited.subjectId = mapSubject(domain, subgroup);
+            edited.prereqs = [...pickedPrereqs];
+            edited.freeResource = resUrl ? { label: resLabel || resUrl, url: resUrl } : null;
+            edited.syllabus = sylUrl ? { label: sylLabel || sylUrl, url: sylUrl } : null;
+            edited.textbook = fTextbook.value.trim();
+
+            if (sectionChanged) {
+              state.courses.splice(courseIdx, 1);
+              const insertIdx = findSectionInsertIndex(domain, subgroup);
+              state.courses.splice(insertIdx, 0, edited);
+            }
+
+            if (oldTitle !== title) state.statuses.delete(oldTitle);
+            state.statuses.set(title, fStatus.value);
+
+            for (const other of state.courses) {
+              if (other === edited) continue;
+              other.prereqs = other.prereqs.filter(p => p !== oldTitle && p !== title);
+              if (pickedUnlocks.has(other.title)) {
+                other.prereqs.push(title);
+              }
+            }
+
+            const customTopics = loadCustomTopics();
+            if (oldTitle !== title) delete customTopics[oldTitle];
+            const baseTopics = (window.COURSE_TOPICS && window.COURSE_TOPICS[title]) || [];
+            const sameAsBase = Array.isArray(baseTopics) &&
+              baseTopics.length === topicLines.length &&
+              baseTopics.every((t, idx) => t === topicLines[idx]);
+            if (sameAsBase) {
+              delete customTopics[title];
+            } else {
+              customTopics[title] = topicLines;
+            }
+            saveCustomTopics(customTopics);
+          }
+
+          const { byTitle, unlocks } = computeGraphMetadata(state.courses);
+          state.courseByTitle = byTitle;
+          state.unlocksMap = unlocks;
+          saveGraphToLocalStorage();
+          closeModal();
+          layoutAndRenderGraph(false);
+          focusAndSelectCourse(title);
+          showToast(editingOriginalTitle === null ? `Added "${title}"` : `Saved changes to "${title}"`);
+        });
+      }
+
+      // Wire controls
+      document.getElementById("ins-edit-btn").addEventListener("click", () => {
+        if (state.selectedTitle) openEditCourseModal(state.selectedTitle);
+      });
+      els.insClose.addEventListener("click", () => {
+        els.inspector.classList.add("collapsed");
+        state.selectedTitle = null;
+        updateAllVisualState();
+      });
+
+      els.btnReady.addEventListener("click", () => {
+        state.onlyReadyHighlight = !state.onlyReadyHighlight;
+        els.btnReady.classList.toggle("active", state.onlyReadyHighlight);
+        updateAllVisualState();
+      });
+
+      els.btnDir.addEventListener("click", () => {
+        state.orientation = state.orientation === "TB" ? "LR" : "TB";
+        els.btnDir.textContent = state.orientation === "TB" ? "Layout: ↓" : "Layout: →";
+        layoutAndRenderGraph(true);
+      });
+
+      els.btnOpen.addEventListener("click", openMarkdownFile);
+      els.btnSave.addEventListener("click", saveMarkdownFile);
+      els.btnReset.addEventListener("click", () => {
+        if (!window.confirm("Set all courses to Not Taken (clear all completed and in-progress toggles)?")) return;
+        for (const c of state.courses) {
+          state.statuses.set(c.title, "not_taken");
+        }
+        saveGraphToLocalStorage();
+        updateAllVisualState();
+        showToast("All courses reset to Not Taken");
+      });
+
+      els.fileFallback.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const text = await file.text();
+        state.fileHandle = null;
+        loadMarkdownData(text, false, false);
+        showToast(`Loaded ${file.name}`);
+      });
+
+      function initGroupModal() {
+        const backdrop = document.getElementById("group-modal-backdrop");
+        const errBox = document.getElementById("group-error");
+        const gName = document.getElementById("g-name");
+        const gSubgroup = document.getElementById("g-subgroup");
+        const gColor = document.getElementById("g-color");
+        const swatchesEl = document.getElementById("g-swatches");
+
+        function showError(msg) {
+          errBox.textContent = msg;
+          errBox.style.display = msg ? "block" : "none";
+        }
+
+        function syncSwatches(activeHex) {
+          swatchesEl.querySelectorAll(".color-swatch").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.color.toLowerCase() === String(activeHex || "").toLowerCase());
+          });
+        }
+
+        swatchesEl.innerHTML = GROUP_PALETTE.map(hex =>
+          `<button type="button" class="color-swatch" data-color="${hex}" style="background:${hex}" title="${hex}"></button>`
+        ).join("");
+        swatchesEl.querySelectorAll(".color-swatch").forEach(btn => {
+          btn.addEventListener("click", () => {
+            gColor.value = btn.dataset.color;
+            syncSwatches(gColor.value);
+          });
+        });
+        gColor.addEventListener("input", () => syncSwatches(gColor.value));
+
+        function openModal() {
+          showError("");
+          gName.value = "";
+          gSubgroup.value = "";
+          const defaultColor = GROUP_PALETTE[state.customGroups.length % GROUP_PALETTE.length];
+          gColor.value = defaultColor;
+          syncSwatches(defaultColor);
+          backdrop.classList.add("open");
+          gName.focus();
+        }
+
+        function closeModal() {
+          backdrop.classList.remove("open");
+        }
+
+        function submitGroup() {
+          const label = gName.value.trim();
+          if (!label) {
+            showError("Please enter a group name.");
+            return;
+          }
+          if (getAllSubjects().some(s => s.label.toLowerCase() === label.toLowerCase())) {
+            showError(`A group named "${label}" already exists.`);
+            return;
+          }
+          const defaultSubgroup = gSubgroup.value.trim() || label;
+          const color = gColor.value || GROUP_PALETTE[0];
+          const domain = `${nextDomainNumber()}. ${label}`;
+          let baseId = "grp_" + label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+          if (!baseId || baseId === "grp_") baseId = "grp_custom";
+          let id = baseId;
+          let suffix = 2;
+          const existingIds = new Set(getAllSubjects().map(s => s.id));
+          while (existingIds.has(id)) {
+            id = `${baseId}_${suffix++}`;
+          }
+
+          const newGroup = {
+            id,
+            label,
+            domain,
+            defaultSubgroup,
+            color,
+            bg: hexToRgba(color, 0.08),
+            isCustom: true
+          };
+          state.customGroups.push(newGroup);
+          saveCustomGroups(state.customGroups);
+          closeModal();
+          renderSubjectBar();
+          showToast(`Added group "${label}" — use + Add Course to add courses`);
+        }
+
+        openAddGroupModal = openModal;
+        document.getElementById("group-modal-close").addEventListener("click", closeModal);
+        document.getElementById("group-cancel").addEventListener("click", closeModal);
+        document.getElementById("group-submit").addEventListener("click", submitGroup);
+        backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+        [gName, gSubgroup].forEach(inp => {
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submitGroup();
+            }
+          });
+        });
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("add-modal-backdrop").classList.remove("open");
+          document.getElementById("group-modal-backdrop").classList.remove("open");
+          els.searchResults.style.display = "none";
+          if (state.selectedTitle) {
+            state.selectedTitle = null;
+            els.inspector.classList.add("collapsed");
+            updateAllVisualState();
+          }
+        }
+      });
+
+      initPanZoom();
+      initSearch();
+      initCourseModal();
+      initGroupModal();
+      loadMarkdownData(state.rawMarkdown, true, true);
+    })();
+  </script>
+</body>
+</html>
