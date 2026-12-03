@@ -1,6 +1,6 @@
 # EE & Physics Interactive Knowledge Graph
 
-> **Live Demo:** _Coming soon — once GitHub Pages is enabled, it will be available at `https://mat-gu26.github.io/Knowledge-Map/`_
+> **Live Demo:** [https://mat-gu26.github.io/Knowledge-Map/](https://mat-gu26.github.io/Knowledge-Map/)
 
 An interactive, client-side prerequisite knowledge graph covering **141 courses** across **8 domains** (organized into **10 color-coded subject lanes**) spanning Mathematics, Physics, Chemistry & Materials, Software & AI, Signals & Control, Electronics & VLSI, Semiconductors & Nanotech, Optics & Photonics, Power & Energy, and Robotics & Hardware Security.
 
